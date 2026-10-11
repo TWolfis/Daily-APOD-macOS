@@ -10,10 +10,8 @@ import SwiftData
 import AppKit
 
 struct ContentView: View {
-    @State private var viewModel = ApodViewModel()
+    @Environment(AppState.self) private var appState
     @State private var selectedDate = Date()
-    @AppStorage("api_key") private var apiKey: String = "DEMO_KEY"
-    @AppStorage("use_hd") private var useHD: Bool = true
     @State private var showingSettings = false
     @State private var showingDatePicker = false
     @State private var isSettingWallpaper = false
@@ -22,10 +20,10 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             VStack {
-                if viewModel.isLoading {
+                if appState.viewModel.isLoading {
                     ProgressView("Loading today's APOD...")
                         .padding()
-                } else if let errorMessage = viewModel.errorMessage {
+                } else if let errorMessage = appState.viewModel.errorMessage {
                     VStack(spacing: 16) {
                         Image(systemName: "exclamationmark.triangle")
                             .font(.largeTitle)
@@ -37,13 +35,13 @@ struct ContentView: View {
                         
                         Button("Retry") {
                             Task {
-                                await viewModel.fetchTodaysApod(apiKey: apiKey)
+                                await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
                             }
                         }
                         .buttonStyle(.bordered)
                     }
                     .padding()
-                } else if let apodResponse = viewModel.apodResponse {
+                } else if let apodResponse = appState.viewModel.apodResponse {
                     ApodView(apodResponse: apodResponse)
                 } else {
                     VStack(spacing: 16) {
@@ -61,7 +59,7 @@ struct ContentView: View {
                         
                         Button("Load Today's APOD") {
                             Task {
-                                await viewModel.fetchTodaysApod(apiKey: apiKey)
+                                await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
                             }
                         }
                         .buttonStyle(.borderedProminent)
@@ -101,48 +99,40 @@ struct ContentView: View {
                             Label("Set Wallpaper", systemImage: "photo")
                         }
                     }
-                    .disabled(viewModel.apodResponse == nil || isSettingWallpaper)
+                    .disabled(appState.viewModel.apodResponse == nil || isSettingWallpaper)
                 }
             }
             
             .sheet(isPresented: $showingSettings) {
-                SettingsView(apiKey: $apiKey, useHD: $useHD)
+                SettingsView()
             }
             .popover(isPresented: $showingDatePicker) {
                 DatePickerPopover(
                     selectedDate: $selectedDate,
                     onDateSelected: { date in
                         Task {
-                            await viewModel.fetchApod(for: date, apiKey: apiKey)
+                            await appState.viewModel.fetchApod(for: date, apiKey: appState.apiKey)
                         }
                         showingDatePicker = false
                     },
                     onRandom: {
-                        let today = Date()
-                        let calendar = Calendar.current
-                        let randomdate = DateComponents(
-                            year: Int.random(in: 1995 ... calendar.component(.year, from: today)),
-                            month: Int.random(in: 1 ... 12),
-                            day: Int.random(in: 1 ..< 31)
-                        )
-                        
-                        let date = calendar.date(from: randomdate)!
+                        let date = randomDate()
                         Task {
-                            await viewModel.fetchApod(for: date, apiKey: apiKey)
+                            await appState.viewModel.fetchApod(for: date, apiKey: appState.apiKey)
                         }
                         showingDatePicker = false
                     },
                     onToday: {
                         selectedDate = Date()
                         Task {
-                            await viewModel.fetchTodaysApod(apiKey: apiKey)
+                            await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
                         }
                         showingDatePicker = false
                     }
                 )
             }
             .task {
-                await viewModel.fetchTodaysApod(apiKey: apiKey)
+                await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
             }
             .alert("Wallpaper Error", isPresented: .constant(wallpaperError != nil)) {
                 Button("OK") {
@@ -155,18 +145,20 @@ struct ContentView: View {
             }
         }
     }
+   
+    // Generate a Random date
+    private func randomDate() -> Date {
+        let calendar = Calendar.current
+        let min = calendar.date(from: DateComponents(year: 1995, month: 1, day: 1))!
+        let max = Date()
+        let randomDate = Date.init(timeInterval: .random(in: 0..<max.timeIntervalSince(min)), since: min)
+        return randomDate
+    }
     
     // MARK: - Wallpaper Functions
-    
     private func setDesktopWallpaper() async {
-        guard let apodResponse = viewModel.apodResponse else {
+        guard let apodResponse = appState.viewModel.apodResponse else {
             wallpaperError = "No image loaded"
-            return
-        }
-        
-        // Only set wallpaper for images, not videos
-        guard apodResponse.mediaType == "image" else {
-            wallpaperError = "Cannot set wallpaper from a video"
             return
         }
         
@@ -174,35 +166,14 @@ struct ContentView: View {
         defer { isSettingWallpaper = false }
         
         do {
-            // Download the image
-            let imageData = try await apodResponse.downloadApod(hd: useHD)
-            
-            // Save to temporary file
-            let tempDirectory = FileManager.default.temporaryDirectory
-            let fileName = "apod_\(apodResponse.date).jpg"
-            let fileURL = tempDirectory.appendingPathComponent(fileName)
-            
-            try imageData.write(to: fileURL)
-            
-            // Set as wallpaper on main thread
-            await MainActor.run {
-                do {
-                    let workspace = NSWorkspace.shared
-                    
-                    // Set wallpaper for all screens
-                    for screen in NSScreen.screens {
-                        try workspace.setDesktopImageURL(fileURL, for: screen, options: [:])
-                    }
-                } catch {
-                    wallpaperError = "Failed to set wallpaper: \(error.localizedDescription)"
-                }
-            }
+            try await appState.setDesktopWallpaper(apodResponse)
         } catch {
-            wallpaperError = "Failed to download image: \(error.localizedDescription)"
+            wallpaperError = error.localizedDescription
         }
     }
 }
 #Preview {
     ContentView()
+        .environment(AppState())
 }
 

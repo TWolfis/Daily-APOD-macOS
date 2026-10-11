@@ -10,9 +10,7 @@ import SwiftData
 
 @main
 struct Daily_APODApp: App {
-    @State private var menuBarViewModel = ApodViewModel()
-    @AppStorage("api_key") private var apiKey: String = "DEMO_KEY"
-    @AppStorage("use_hd") private var useHD: Bool = true
+    @State private var appState = AppState()
     
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -30,13 +28,15 @@ struct Daily_APODApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(appState)
         }
         .modelContainer(sharedModelContainer)
         
         MenuBarExtra("Daily APOD", systemImage: "moon.stars.fill") {
-            MenuBarApodView(viewModel: $menuBarViewModel, useHD: $useHD)
+            MenuBarApodView()
+                .environment(appState)
                 .task {
-                    await menuBarViewModel.fetchTodaysApod(apiKey: apiKey)
+                    await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
                 }
         }
         .menuBarExtraStyle(.window)

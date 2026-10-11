@@ -8,15 +8,16 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @Binding var apiKey: String
-    @Binding var useHD: Bool
+    @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
+        @Bindable var appState = appState
+        
         NavigationStack {
             Form {
                 Section {
-                    TextField("API Key", text: $apiKey)
+                    TextField("API Key", text: $appState.apiKey)
                         .textFieldStyle(.plain)
                         .font(.system(.body, design: .monospaced))
                 } header: {
@@ -31,14 +32,14 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    Toggle("Retrieve HD URL", isOn: $useHD)
+                    Toggle("Retrieve HD URL", isOn: $appState.useHD)
                 } footer: {
                     Text("When enabled, the app will fetch high-definition images. This may use more bandwidth.")
                         .font(.caption)
                 }
                 Section {
                     Button("Reset to Demo Key") {
-                        apiKey = "DEMO_KEY"
+                        appState.apiKey = "DEMO_KEY"
                     }
                     .foregroundStyle(.orange)
                 } footer: {
@@ -60,5 +61,6 @@ struct SettingsView: View {
 }
 
 #Preview {
-    SettingsView(apiKey: .constant("DEMO_KEY"), useHD: .constant(true))
+    SettingsView()
+        .environment(AppState())
 }

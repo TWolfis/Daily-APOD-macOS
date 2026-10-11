@@ -6,6 +6,16 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		9ECD444A307BC9D90065F900 /* NASA_APOD_API_MIGRATION.md in Resources */ = {isa = PBXBuildFile; fileRef = 9ECD4449307BC9D90065F900 /* NASA_APOD_API_MIGRATION.md */; };
+		9ECD444C307BC9EE0065F900 /* APOD_API_REFERENCE.md in Resources */ = {isa = PBXBuildFile; fileRef = 9ECD444B307BC9EE0065F900 /* APOD_API_REFERENCE.md */; };
+		9ECD444E307BCABE0065F900 /* OFFICIAL_API_CONFIRMATION.md in Resources */ = {isa = PBXBuildFile; fileRef = 9ECD444D307BCABE0065F900 /* OFFICIAL_API_CONFIRMATION.md */; };
+		9ECD4450307BCB340065F900 /* BUILD_GUIDE.md in Resources */ = {isa = PBXBuildFile; fileRef = 9ECD444F307BCB340065F900 /* BUILD_GUIDE.md */; };
+		9ECD4452307BCB980065F900 /* INSTALLATION_GUIDE.md in Resources */ = {isa = PBXBuildFile; fileRef = 9ECD4451307BCB980065F900 /* INSTALLATION_GUIDE.md */; };
+		9ECD4454307BCBB00065F900 /* build-and-install.sh in Resources */ = {isa = PBXBuildFile; fileRef = 9ECD4453307BCBB00065F900 /* build-and-install.sh */; };
+		9ECD4456307BCBBF0065F900 /* QUICKSTART.md in Resources */ = {isa = PBXBuildFile; fileRef = 9ECD4455307BCBBF0065F900 /* QUICKSTART.md */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		9E18E580302F29C800479616 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,6 +37,13 @@
 		9E18E570302F29C600479616 /* Daily APOD.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Daily APOD.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9E18E57F302F29C800479616 /* Daily APODTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Daily APODTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9E18E589302F29C800479616 /* Daily APODUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Daily APODUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		9ECD4449307BC9D90065F900 /* NASA_APOD_API_MIGRATION.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = NASA_APOD_API_MIGRATION.md; sourceTree = "<group>"; };
+		9ECD444B307BC9EE0065F900 /* APOD_API_REFERENCE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = APOD_API_REFERENCE.md; sourceTree = "<group>"; };
+		9ECD444D307BCABE0065F900 /* OFFICIAL_API_CONFIRMATION.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = OFFICIAL_API_CONFIRMATION.md; sourceTree = "<group>"; };
+		9ECD444F307BCB340065F900 /* BUILD_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = BUILD_GUIDE.md; sourceTree = "<group>"; };
+		9ECD4451307BCB980065F900 /* INSTALLATION_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = INSTALLATION_GUIDE.md; sourceTree = "<group>"; };
+		9ECD4453307BCBB00065F900 /* build-and-install.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "build-and-install.sh"; sourceTree = "<group>"; };
+		9ECD4455307BCBBF0065F900 /* QUICKSTART.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = QUICKSTART.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -78,6 +95,13 @@
 				9E18E572302F29C600479616 /* Daily APOD */,
 				9E18E582302F29C800479616 /* Daily APODTests */,
 				9E18E58C302F29C800479616 /* Daily APODUITests */,
+				9ECD4449307BC9D90065F900 /* NASA_APOD_API_MIGRATION.md */,
+				9ECD444B307BC9EE0065F900 /* APOD_API_REFERENCE.md */,
+				9ECD444D307BCABE0065F900 /* OFFICIAL_API_CONFIRMATION.md */,
+				9ECD444F307BCB340065F900 /* BUILD_GUIDE.md */,
+				9ECD4451307BCB980065F900 /* INSTALLATION_GUIDE.md */,
+				9ECD4453307BCBB00065F900 /* build-and-install.sh */,
+				9ECD4455307BCBBF0065F900 /* QUICKSTART.md */,
 				9E18E571302F29C600479616 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -212,6 +236,13 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9ECD444E307BCABE0065F900 /* OFFICIAL_API_CONFIRMATION.md in Resources */,
+				9ECD444C307BC9EE0065F900 /* APOD_API_REFERENCE.md in Resources */,
+				9ECD4450307BCB340065F900 /* BUILD_GUIDE.md in Resources */,
+				9ECD444A307BC9D90065F900 /* NASA_APOD_API_MIGRATION.md in Resources */,
+				9ECD4452307BCB980065F900 /* INSTALLATION_GUIDE.md in Resources */,
+				9ECD4454307BCBB00065F900 /* build-and-install.sh in Resources */,
+				9ECD4456307BCBBF0065F900 /* QUICKSTART.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -413,6 +444,7 @@
 				ENABLE_RESOURCE_ACCESS_USB = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -455,6 +487,7 @@
 				ENABLE_RESOURCE_ACCESS_USB = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

@@ -28,6 +28,18 @@ struct ApodView: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal)
                     
+                    // Copyright if available
+                    if let copyright = apodResponse.copyright {
+                        HStack {
+                            Image(systemName: "c.circle")
+                                .foregroundStyle(.secondary)
+                            Text(copyright)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal)
+                    }
+                    
                     // Explanation
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Explanation")
@@ -47,7 +59,10 @@ struct ApodView: View {
                 VStack {
                     // Image or Video
                     if apodResponse.mediaType == "image" {
-                        AsyncImage(url: URL(string: showingHD ? apodResponse.hdurl : apodResponse.url)) { phase in
+                        // Determine which URL to use
+                        let imageURL = showingHD && apodResponse.hdurl != nil ? apodResponse.hdurl! : apodResponse.url
+                        
+                        AsyncImage(url: URL(string: imageURL)) { phase in
                             switch phase {
                             case .empty:
                                 ZStack {
@@ -85,19 +100,40 @@ struct ApodView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         
                     } else {
-                        // Video placeholder
-                        Link(destination: URL(string: apodResponse.url)!) {
-                            HStack {
-                                Image(systemName: "play.rectangle.fill")
-                                Text("Watch Video")
-                                Spacer()
-                                Image(systemName: "arrow.up.right")
+                        // Video placeholder with thumbnail if available
+                        VStack(spacing: 20) {
+                            if let thumbnailUrl = apodResponse.thumbnailUrl {
+                                AsyncImage(url: URL(string: thumbnailUrl)) { image in
+                                    image
+                                        .resizable()
+                                        .aspectRatio(contentMode: .fit)
+                                        .frame(maxWidth: 400)
+                                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                                } placeholder: {
+                                    Rectangle()
+                                        .fill(Color.secondary.opacity(0.2))
+                                        .frame(width: 400, height: 300)
+                                        .overlay {
+                                            ProgressView()
+                                        }
+                                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                                }
                             }
-                            .padding()
-                            .background(Color.accentColor.opacity(0.1))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .padding(.horizontal)
+                            
+                            Link(destination: URL(string: apodResponse.url)!) {
+                                HStack {
+                                    Image(systemName: "play.rectangle.fill")
+                                    Text("Watch Video")
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                }
+                                .padding()
+                                .background(Color.accentColor.opacity(0.1))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                            }
+                            .buttonStyle(.plain)
                         }
+                        .padding(.horizontal)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -117,7 +153,9 @@ struct ApodView: View {
             mediaType: "image",
             serviceVersion: "v1",
             title: "Sample Astronomy Picture",
-            url: "https://apod.nasa.gov/apod/image/sample.jpg"
+            url: "https://apod.nasa.gov/apod/image/sample.jpg",
+            copyright: "John Doe Photography",
+            thumbnailUrl: nil
         ))
     }
 }
