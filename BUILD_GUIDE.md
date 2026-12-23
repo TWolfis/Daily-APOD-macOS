@@ -48,18 +48,15 @@ xcodebuild -scheme "Daily APOD" -configuration Debug build && open "build/Debug/
 - `MenuBarIcon.swift` - Menu bar icon
 
 ### Documentation ✅
-- `OFFICIAL_API_CONFIRMATION.md` - API endpoint verification
-- `NASA_APOD_API_MIGRATION.md` - Migration guide
 - `APOD_API_REFERENCE.md` - API quick reference
 
 ## 🎯 What's New in This Build
 
 ### API Changes
-✅ Official NASA endpoint: `https://api.nasa.gov/planetary/apod`
-✅ Query parameter-based requests
+✅ Official NASA endpoint: `https://science.nasa.gov/wp-json/wp/v2/apod-basic` (no API key)
 ✅ Video thumbnail support
 ✅ Enhanced error handling
-✅ Copyright field support
+✅ Credit line support
 
 ### UI Enhancements
 ✅ Copyright attribution display
@@ -76,12 +73,7 @@ xcodebuild -scheme "Daily APOD" -configuration Debug build && open "build/Debug/
 
 ## 🧪 Testing Before Release
 
-### 1. Test with DEMO_KEY
-The app will work immediately with the default `DEMO_KEY`:
-- Limited to 30 requests/hour
-- Good for testing
-
-### 2. Test Basic Functionality
+### 1. Test Basic Functionality
 - [ ] Launch the app
 - [ ] Load today's APOD
 - [ ] Select a different date
@@ -89,12 +81,7 @@ The app will work immediately with the default `DEMO_KEY`:
 - [ ] Open menu bar extra
 - [ ] Set wallpaper (for image APODs)
 
-### 3. Test with Your API Key
-- [ ] Open Settings
-- [ ] Add your NASA API key
-- [ ] Verify 1000 requests/hour limit works
-
-### 4. Test Edge Cases
+### 2. Test Edge Cases
 - [ ] Video APOD (should show thumbnail)
 - [ ] Copyrighted image (should show attribution)
 - [ ] HD toggle
@@ -106,9 +93,6 @@ The app will work immediately with the default `DEMO_KEY`:
 ### Issue: "Cannot find type 'ApodResponse'"
 **Solution**: Clean build folder (⌘ + Shift + K) and rebuild
 
-### Issue: "Missing API key"
-**Solution**: The app defaults to "DEMO_KEY" - it should work automatically
-
 ### Issue: "Module compiled with Swift X.X cannot be imported"
 **Solution**: Update Xcode or adjust deployment target
 
@@ -119,17 +103,10 @@ The app will work immediately with the default `DEMO_KEY`:
 
 ### 1. First Launch
 On first launch, the app will:
-1. Use `DEMO_KEY` by default
-2. Fetch today's APOD
-3. Display in both main window and menu bar
+1. Fetch today's APOD
+2. Display in both main window and menu bar
 
-### 2. Get Your API Key
-1. Visit [https://api.nasa.gov](https://api.nasa.gov)
-2. Register for free (instant approval)
-3. Add key in Settings
-4. Enjoy 1000 requests/hour!
-
-### 3. Set Default Behavior
+### 2. Set Default Behavior
 - Toggle HD URL preference in Settings
 - Set your preferred startup behavior
 
@@ -162,7 +139,7 @@ print("📡 API Response: \(apodResponse)")
 In Xcode:
 1. Set breakpoint in `Apod.swift` at `makeRequest()`
 2. Inspect the constructed URL
-3. Verify query parameters
+3. Verify the date code (YYMMDD)
 
 ### Monitor Console
 Look for:
@@ -174,7 +151,7 @@ Look for:
 
 - [ ] All files compile without errors
 - [ ] App launches successfully
-- [ ] API calls work with DEMO_KEY
+- [ ] API calls work
 - [ ] Images display correctly
 - [ ] Videos show thumbnails and link
 - [ ] Wallpaper setting works
@@ -195,7 +172,7 @@ Your Daily APOD app is configured with the official NASA APOD API and ready to b
 
 - [Swift Documentation](https://swift.org/documentation/)
 - [SwiftUI Documentation](https://developer.apple.com/documentation/swiftui/)
-- [NASA API Portal](https://api.nasa.gov)
+- [NASA APOD API guide](https://api.nasa.gov/assets/files/apod/APOD-APIs-and-RSS-info.pdf)
 - [APOD Website](https://apod.nasa.gov/apod/)
 
 ---

@@ -59,7 +59,7 @@ struct MenuBarApodView: View {
                     
                     // Action buttons
                     HStack(spacing: 8) {
-                        if apodResponse.mediaType == "image" {
+                        if apodResponse.isImage {
                             Button {
                                 Task {
                                     await setDesktopWallpaper(apodResponse)

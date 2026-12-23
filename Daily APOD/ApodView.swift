@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ApodView: View {
     let apodResponse: ApodResponse
-    @State private var showingHD = true
+    @Environment(AppState.self) private var appState
     
     var body: some View {
         HSplitView {
@@ -28,16 +28,12 @@ struct ApodView: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal)
                     
-                    // Copyright if available
-                    if let copyright = apodResponse.copyright {
-                        HStack {
-                            Image(systemName: "c.circle")
-                                .foregroundStyle(.secondary)
-                            Text(copyright)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.horizontal)
+                    // Credit if available
+                    if let credit = apodResponse.credit {
+                        Text(credit)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal)
                     }
                     
                     // Explanation
@@ -58,11 +54,8 @@ struct ApodView: View {
             ScrollView {
                 VStack {
                     // Image or Video
-                    if apodResponse.mediaType == "image" {
-                        // Determine which URL to use
-                        let imageURL = showingHD && apodResponse.hdurl != nil ? apodResponse.hdurl! : apodResponse.url
-                        
-                        AsyncImage(url: URL(string: imageURL)) { phase in
+                    if apodResponse.isImage {
+                        AsyncImage(url: apodResponse.imageURL(hd: appState.useHD)) { phase in
                             switch phase {
                             case .empty:
                                 ZStack {
@@ -102,8 +95,8 @@ struct ApodView: View {
                     } else {
                         // Video placeholder with thumbnail if available
                         VStack(spacing: 20) {
-                            if let thumbnailUrl = apodResponse.thumbnailUrl {
-                                AsyncImage(url: URL(string: thumbnailUrl)) { image in
+                            if let thumbnailURL = apodResponse.imageURL(hd: false) {
+                                AsyncImage(url: thumbnailURL) { image in
                                     image
                                         .resizable()
                                         .aspectRatio(contentMode: .fit)
@@ -120,10 +113,10 @@ struct ApodView: View {
                                 }
                             }
                             
-                            Link(destination: URL(string: apodResponse.url)!) {
+                            Link(destination: apodResponse.videoURL ?? apodResponse.pageURL) {
                                 HStack {
-                                    Image(systemName: "play.rectangle.fill")
-                                    Text("Watch Video")
+                                    Image(systemName: apodResponse.videoURL != nil ? "play.rectangle.fill" : "safari")
+                                    Text(apodResponse.videoURL != nil ? "Watch Video" : "View on NASA Science")
                                     Spacer()
                                     Image(systemName: "arrow.up.right")
                                 }
@@ -145,17 +138,19 @@ struct ApodView: View {
 }
 
 #Preview {
-    NavigationStack {
-        ApodView(apodResponse: ApodResponse(
-            date: "2026-08-14",
-            explanation: "This is a sample explanation of an amazing astronomical phenomenon captured by NASA. The image shows stunning details of our universe.",
-            hdurl: "https://apod.nasa.gov/apod/image/sample_hd.jpg",
-            mediaType: "image",
-            serviceVersion: "v1",
-            title: "Sample Astronomy Picture",
-            url: "https://apod.nasa.gov/apod/image/sample.jpg",
-            copyright: "John Doe Photography",
-            thumbnailUrl: nil
-        ))
+    let json = """
+    {
+        "date": "2026-08-14",
+        "title": "Sample Astronomy Picture",
+        "permalink": "https://science.nasa.gov/apod/",
+        "media_type": "image",
+        "explanation": "This is a sample explanation of an amazing astronomical phenomenon captured by NASA.",
+        "credit": "John Doe Photography",
+        "hdurl": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2014/september/cocoonIC5146pelliccia.jpg"
     }
+    """
+    NavigationStack {
+        ApodView(apodResponse: try! JSONDecoder().decode(ApodResponse.self, from: Data(json.utf8)))
+    }
+    .environment(AppState())
 }

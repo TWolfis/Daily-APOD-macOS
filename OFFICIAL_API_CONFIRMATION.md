@@ -1,3 +1,6 @@
+> **Outdated.** This describes the old `api.nasa.gov/planetary/apod` API, which the app no longer uses.
+> See [APOD_API_REFERENCE.md](APOD_API_REFERENCE.md) for the current one.
+
 # ✅ OFFICIAL NASA APOD API CONFIRMATION
 
 ## Endpoint Verification

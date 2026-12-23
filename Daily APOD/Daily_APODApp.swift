@@ -36,7 +36,7 @@ struct Daily_APODApp: App {
             MenuBarApodView()
                 .environment(appState)
                 .task {
-                    await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
+                    await appState.viewModel.fetchTodaysApod()
                 }
         }
         .menuBarExtraStyle(.window)

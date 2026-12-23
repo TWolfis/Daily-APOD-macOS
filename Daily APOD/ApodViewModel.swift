@@ -13,36 +13,20 @@ class ApodViewModel {
     var isLoading = false
     var errorMessage: String?
     
-    
-    func fetchTodaysApod(apiKey: String) async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-        
-        do {
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "yyyy-MM-dd"
-            let todayString = dateFormatter.string(from: Date())
-            
-            let request = ApodRequest(api_key: apiKey, date: todayString)
-            apodResponse = try await request.makeRequest()
-        } catch {
-            errorMessage = "Failed to fetch APOD: \(error.localizedDescription)"
-            print(errorMessage ?? "Unknown error")
-        }
+    func fetchTodaysApod() async {
+        await fetch(.latest)
     }
     
-    func fetchApod(for date: Date, apiKey: String ) async {
+    func fetchApod(for date: Date) async {
+        await fetch(.date(date))
+    }
+    
+    private func fetch(_ request: ApodRequest) async {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
         
         do {
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "yyyy-MM-dd"
-            let dateString = dateFormatter.string(from: date)
-            
-            let request = ApodRequest(api_key: apiKey, date: dateString)
             apodResponse = try await request.makeRequest()
         } catch {
             errorMessage = "Failed to fetch APOD: \(error.localizedDescription)"

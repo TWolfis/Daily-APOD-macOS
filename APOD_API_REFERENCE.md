@@ -1,164 +1,48 @@
 # NASA APOD API Quick Reference
 
-**Official Documentation:** [NASA APOD API PDF](https://api.nasa.gov/assets/files/apod/APOD-APIs-and-RSS-info.pdf)
+The app uses NASA's **APOD Basic JSON** API. It needs no API key.
 
-## Base URL
-```
-https://api.nasa.gov/planetary/apod
-```
+Official documentation: [APOD Feed and API User Guide (PDF)](https://api.nasa.gov/assets/files/apod/APOD-APIs-and-RSS-info.pdf)
 
-**This is the official NASA APOD API endpoint as documented by NASA.**
+## Requests
 
-## Example Requests
+Base URL: `https://science.nasa.gov/wp-json/wp/v2/apod-basic`
 
-### Get Today's APOD
-```
-GET https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY
-```
+| Need | Request | Returns |
+|------|---------|---------|
+| Latest APOD | `?per_page=1` | Array with one entry |
+| One date | `/140918` (YYMMDD) | One entry |
+| Date range | `?date_from=140901&date_to=140930` | Array, newest first |
+| Paging | `?page=1&per_page=5` (maximum 25) | Array |
 
-### Get APOD for Specific Date
-```
-GET https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&date=2024-01-15
-```
+The app uses the first two. It asks for the latest entry instead of today's date because NASA
+publishes just after midnight US Eastern time, so "today" may not exist yet in other time zones.
 
-### Get Date Range (Multiple APODs)
-```
-GET https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&start_date=2024-01-01&end_date=2024-01-07
-```
+## Response fields
 
-### Get Random APODs
-```
-GET https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&count=5
-```
+| Field | Notes |
+|-------|-------|
+| `date` | YYYY-MM-DD |
+| `title`, `explanation`, `credit` | May contain HTML tags and entities |
+| `media_type` | `image`, `video`, `iframe`, or null |
+| `permalink`, `url` | The APOD's **web page**. Unlike in the old API, `url` is not the image |
+| `hdurl` | Full-size image, or a video's preview frame |
+| `basic_html` | The whole entry as an HTML document |
 
-### Get Video APOD with Thumbnail
-```
-GET https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&thumbs=true
-```
+## Behavior not covered by NASA's guide
 
-## Example Response (Image)
+Observed in December 2026:
 
-```json
-{
-  "copyright": "Jeff Dai",
-  "date": "2024-01-15",
-  "explanation": "Have you ever seen a halo around the Moon? Such 22 degree rings...",
-  "hdurl": "https://apod.nasa.gov/apod/image/2401/MoonHalo_Dai_2000.jpg",
-  "media_type": "image",
-  "service_version": "v1",
-  "title": "A Lunar Halo over Italy",
-  "url": "https://apod.nasa.gov/apod/image/2401/MoonHalo_Dai_960.jpg"
-}
-```
+- There is no field for a video's address. It is in an `<iframe>` or `<video>` tag in `basic_html`.
+- Some entries, including most from 1995, have a generic `news-thumbnail.png` as `hdurl`. The real
+  image is in `basic_html`.
+- `copyright` repeats `credit`, even for public-domain images, so the app shows only the credit line.
+- Smaller JPEGs are available by replacing `/content/dam/science/` with
+  `/dynamicimage/assets/science/` in the image URL and adding `?w=1920&fit=clip`.
 
-## Example Response (Video)
+## Errors
 
-```json
-{
-  "date": "2024-01-10",
-  "explanation": "Why would the sky glow like a giant repeating rainbow?...",
-  "media_type": "video",
-  "service_version": "v1",
-  "title": "Aurora Shimmer Over Icelandic Divide",
-  "thumbnail_url": "https://img.youtube.com/vi/VIDEO_ID/0.jpg",
-  "url": "https://www.youtube.com/embed/VIDEO_ID?rel=0"
-}
-```
-
-## Response Fields
-
-| Field | Always Present | Type | Description |
-|-------|----------------|------|-------------|
-| `date` | ✅ | string | YYYY-MM-DD format |
-| `title` | ✅ | string | Title of the APOD |
-| `explanation` | ✅ | string | Description/explanation text |
-| `url` | ✅ | string | URL to media (image or video) |
-| `media_type` | ✅ | string | Either "image" or "video" |
-| `service_version` | ✅ | string | API version (e.g., "v1") |
-| `copyright` | ❌ | string | Present only for copyrighted images |
-| `hdurl` | ❌ | string | Present only for images with HD version |
-| `thumbnail_url` | ❌ | string | Present for videos when `thumbs=true` |
-
-## API Limits
-
-| Key Type | Requests per Hour |
-|----------|-------------------|
-| DEMO_KEY | 30 per IP address |
-| Registered Key | 1,000 |
-
-## Error Responses
-
-### Invalid API Key
-```json
-{
-  "error": {
-    "code": "API_KEY_INVALID",
-    "message": "An invalid api_key was supplied. Get one at https://api.nasa.gov"
-  },
-  "msg": "Invalid API key"
-}
-```
-
-### Rate Limit Exceeded
-```json
-{
-  "error": {
-    "code": "OVER_RATE_LIMIT",
-    "message": "You have exceeded your rate limit. Try again later or contact us..."
-  },
-  "msg": "Rate limit exceeded"
-}
-```
-
-### Invalid Date
-```json
-{
-  "msg": "Date must be between Jun 16, 1995 and Jan 15, 2024.",
-  "service_version": "v1"
-}
-```
-
-## Swift Implementation Example
-
-```swift
-func fetchAPOD(date: String, apiKey: String) async throws -> ApodResponse {
-    var components = URLComponents(string: "https://api.nasa.gov/planetary/apod")!
-    components.queryItems = [
-        URLQueryItem(name: "api_key", value: apiKey),
-        URLQueryItem(name: "date", value: date)
-    ]
-    
-    guard let url = components.url else {
-        throw URLError(.badURL)
-    }
-    
-    let (data, response) = try await URLSession.shared.data(from: url)
-    
-    if let httpResponse = response as? HTTPURLResponse,
-       !(200...299).contains(httpResponse.statusCode) {
-        // Handle error
-        throw ApodError.httpError(statusCode: httpResponse.statusCode)
-    }
-    
-    return try JSONDecoder().decode(ApodResponse.self, from: data)
-}
-```
-
-## Tips
-
-1. **Always check `media_type`** before assuming `hdurl` exists
-2. **Cache responses** to minimize API calls
-3. **Handle optional fields** properly in Swift with optional unwrapping
-4. **Use date validation** - APOD started on June 16, 1995
-5. **Register for your own key** for production apps
-
-## Get Your API Key
-
-Visit: [https://api.nasa.gov](https://api.nasa.gov)
-
-Fill out a simple form with:
-- First Name
-- Last Name  
-- Email Address
-
-You'll receive your API key instantly via email!
+| Status | `code` | Meaning |
+|--------|--------|---------|
+| 404 | `apod_basic_not_found` | Nothing published for that date |
+| 400 | `rest_invalid_param` | Invalid date code |

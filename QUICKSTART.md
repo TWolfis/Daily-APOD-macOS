@@ -47,9 +47,8 @@ That's it! The script will:
 
 ## First Launch
 
-1. The app uses **DEMO_KEY** by default (works immediately!)
+1. No API key is needed
 2. Fetches today's astronomy picture
-3. Optional: Get your own API key at [api.nasa.gov](https://api.nasa.gov) for more requests
 
 ---
 
@@ -58,7 +57,7 @@ That's it! The script will:
 Check these detailed guides:
 - 📖 **INSTALLATION_GUIDE.md** - Complete installation instructions
 - 📖 **BUILD_GUIDE.md** - Detailed build process
-- 📖 **NASA_APOD_API_MIGRATION.md** - API documentation
+- 📖 **APOD_API_REFERENCE.md** - API documentation
 
 ---
 

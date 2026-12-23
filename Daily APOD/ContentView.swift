@@ -35,7 +35,7 @@ struct ContentView: View {
                         
                         Button("Retry") {
                             Task {
-                                await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
+                                await appState.viewModel.fetchTodaysApod()
                             }
                         }
                         .buttonStyle(.bordered)
@@ -59,7 +59,7 @@ struct ContentView: View {
                         
                         Button("Load Today's APOD") {
                             Task {
-                                await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
+                                await appState.viewModel.fetchTodaysApod()
                             }
                         }
                         .buttonStyle(.borderedProminent)
@@ -111,28 +111,28 @@ struct ContentView: View {
                     selectedDate: $selectedDate,
                     onDateSelected: { date in
                         Task {
-                            await appState.viewModel.fetchApod(for: date, apiKey: appState.apiKey)
+                            await appState.viewModel.fetchApod(for: date)
                         }
                         showingDatePicker = false
                     },
                     onRandom: {
                         let date = randomDate()
                         Task {
-                            await appState.viewModel.fetchApod(for: date, apiKey: appState.apiKey)
+                            await appState.viewModel.fetchApod(for: date)
                         }
                         showingDatePicker = false
                     },
                     onToday: {
                         selectedDate = Date()
                         Task {
-                            await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
+                            await appState.viewModel.fetchTodaysApod()
                         }
                         showingDatePicker = false
                     }
                 )
             }
             .task {
-                await appState.viewModel.fetchTodaysApod(apiKey: appState.apiKey)
+                await appState.viewModel.fetchTodaysApod()
             }
             .alert("Wallpaper Error", isPresented: .constant(wallpaperError != nil)) {
                 Button("OK") {
@@ -146,10 +146,10 @@ struct ContentView: View {
         }
     }
    
-    // Generate a Random date
+    // Generate a random date. APOD has been daily since 1995-06-20 (the first was on 06-16).
     private func randomDate() -> Date {
         let calendar = Calendar.current
-        let min = calendar.date(from: DateComponents(year: 1995, month: 1, day: 1))!
+        let min = calendar.date(from: DateComponents(year: 1995, month: 6, day: 20))!
         let max = Date()
         let randomDate = Date.init(timeInterval: .random(in: 0..<max.timeIntervalSince(min)), since: min)
         return randomDate

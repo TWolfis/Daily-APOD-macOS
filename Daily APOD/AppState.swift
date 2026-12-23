@@ -11,11 +11,6 @@ import AppKit
 @Observable
 class AppState {
     var viewModel = ApodViewModel()
-    var apiKey: String {
-        didSet {
-            UserDefaults.standard.set(apiKey, forKey: "api_key")
-        }
-    }
     var useHD: Bool {
         didSet {
             UserDefaults.standard.set(useHD, forKey: "use_hd")
@@ -24,7 +19,6 @@ class AppState {
     
     init() {
         // Load from UserDefaults
-        self.apiKey = UserDefaults.standard.string(forKey: "api_key") ?? "DEMO-KEY"
         self.useHD = UserDefaults.standard.bool(forKey: "use_hd_exists") ? UserDefaults.standard.bool(forKey: "use_hd") : true
         
         // Set the flag to know useHD has been set
@@ -38,16 +32,17 @@ class AppState {
     
     @MainActor
     func setDesktopWallpaper(_ apodResponse: ApodResponse) async throws {
-        guard apodResponse.mediaType == "image" else {
+        guard apodResponse.isImage else {
             throw WallpaperError.notAnImage
         }
         
         // Download the image
-        let imageData = try await apodResponse.downloadApod(hd: useHD)
+        let imageData = try await apodResponse.downloadImage(hd: useHD)
         
         // Save to temporary file
         let tempDirectory = FileManager.default.temporaryDirectory
-        let fileName = "apod_\(apodResponse.date).jpg"
+        let fileExtension = apodResponse.fullImageURL?.pathExtension ?? "jpg"
+        let fileName = "apod_\(apodResponse.date)\(useHD ? "_hd" : "").\(fileExtension)"
         let fileURL = tempDirectory.appendingPathComponent(fileName)
         
         try imageData.write(to: fileURL)
