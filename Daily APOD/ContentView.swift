@@ -132,7 +132,7 @@ struct ContentView: View {
                 )
             }
             .task {
-                await appState.viewModel.fetchTodaysApod()
+                await appState.viewModel.refreshTodaysApodIfNeeded()
             }
             .alert("Wallpaper Error", isPresented: .constant(wallpaperError != nil)) {
                 Button("OK") {

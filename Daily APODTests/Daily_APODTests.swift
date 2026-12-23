@@ -100,6 +100,17 @@ struct Daily_APODTests {
         #expect(apod.fullImageURL?.absoluteString == "\(assets)/cds/frame.jpg")
     }
 
+    @Test func refreshesOnlyWhenNeeded() {
+        let now = Date()
+        func needed(_ loading: Bool, _ age: TimeInterval?) -> Bool {
+            ApodViewModel.needsRefresh(isLoading: loading, latestFetchedAt: age.map { now.addingTimeInterval(-$0) }, now: now)
+        }
+        #expect(needed(false, nil))
+        #expect(!needed(true, nil))
+        #expect(!needed(false, 60))
+        #expect(needed(false, 2 * 60 * 60))
+    }
+
     @Test func entryWithoutMedia() throws {
         let apod = try decode(mediaType: nil, hdurl: "\(assets)/astro/images/misc/news-thumbnail.png")
         #expect(!apod.isImage)

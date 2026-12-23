@@ -10,7 +10,20 @@ import SwiftData
 
 @main
 struct Daily_APODApp: App {
-    @State private var appState = AppState()
+    @State private var appState: AppState
+    
+    init() {
+        // The default cache is too small to keep most APOD images.
+        URLCache.shared = URLCache(memoryCapacity: 50_000_000, diskCapacity: 200_000_000)
+        
+        let appState = AppState()
+        _appState = State(initialValue: appState)
+        
+        // Load at launch, even when the main window is closed.
+        Task {
+            await appState.viewModel.refreshTodaysApodIfNeeded()
+        }
+    }
     
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -36,7 +49,7 @@ struct Daily_APODApp: App {
             MenuBarApodView()
                 .environment(appState)
                 .task {
-                    await appState.viewModel.fetchTodaysApod()
+                    await appState.viewModel.refreshTodaysApodIfNeeded()
                 }
         }
         .menuBarExtraStyle(.window)
