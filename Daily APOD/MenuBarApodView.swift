@@ -45,15 +45,30 @@ struct MenuBarApodView: View {
                             .foregroundStyle(.secondary)
                     }
                     
-                    // Explanation (scrollable)
-                    ScrollView {
-                        Text(apodResponse.explanation)
-                            .font(.caption)
-                            .foregroundStyle(.primary)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    // Thumbnail
+                    AsyncImage(url: apodResponse.thumbnailURL) { phase in
+                        if let image = phase.image {
+                            image
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .accessibilityLabel(apodResponse.title)
+                        } else {
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(Color.secondary.opacity(0.2))
+                                .overlay {
+                                    if phase.error != nil || apodResponse.thumbnailURL == nil {
+                                        Image(systemName: "photo")
+                                            .font(.largeTitle)
+                                            .foregroundStyle(.secondary)
+                                    } else {
+                                        ProgressView()
+                                    }
+                                }
+                        }
                     }
-                    .frame(height: 150)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 180)
                     
                     Divider()
                     
@@ -81,7 +96,7 @@ struct MenuBarApodView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Toggle("HD-URL", isOn: $appState.useHD)
+                        Toggle("HD", isOn: $appState.useHD)
                         Spacer()
                         
                         Button("Quit") {

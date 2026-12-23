@@ -121,7 +121,7 @@ On first launch, the app will:
 
 ### Menu Bar Extra
 - Quick access to APOD
-- Compact view with scrollable description
+- Compact view with thumbnail
 - One-click wallpaper setting
 - HD toggle
 - Quit option

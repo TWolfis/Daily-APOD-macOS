@@ -121,15 +121,26 @@ struct ApodResponse: Decodable {
     
     /// The image to show: the original, or a version scaled down by NASA's image server.
     func imageURL(hd: Bool) -> URL? {
-        guard let fullImageURL else { return nil }
+        // Only JPEGs benefit: PNGs at this size come back larger than the original, and GIFs may be animated.
+        guard !hd, let ext = fullImageURL?.pathExtension.lowercased(), ["jpg", "jpeg"].contains(ext) else {
+            return fullImageURL
+        }
+        return scaledImageURL(width: 1920)
+    }
+    
+    /// A small version of the image, for the menu bar.
+    var thumbnailURL: URL? {
+        fullImageURL?.pathExtension.lowercased() == "gif" ? fullImageURL : scaledImageURL(width: 600)
+    }
+    
+    /// Falls back to the original for images that NASA's image server doesn't host.
+    private func scaledImageURL(width: Int) -> URL? {
         let originals = "https://assets.science.nasa.gov/content/dam/science/"
-        let original = fullImageURL.absoluteString
-        // Only JPEGs benefit: scaled PNGs come back larger than the original, and GIFs may be animated.
-        guard !hd, original.hasPrefix(originals), ["jpg", "jpeg"].contains(fullImageURL.pathExtension.lowercased()) else {
+        guard let original = fullImageURL?.absoluteString, original.hasPrefix(originals) else {
             return fullImageURL
         }
         let scaled = "https://assets.science.nasa.gov/dynamicimage/assets/science/" + original.dropFirst(originals.count)
-        return URL(string: scaled + "?w=1920&fit=clip")
+        return URL(string: scaled + "?w=\(width)&fit=clip")
     }
     
     func downloadImage(hd: Bool) async throws -> Data {

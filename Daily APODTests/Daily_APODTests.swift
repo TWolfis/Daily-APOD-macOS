@@ -58,6 +58,13 @@ struct Daily_APODTests {
         #expect(png.imageURL(hd: false) == png.fullImageURL)
     }
 
+    @Test func thumbnails() throws {
+        let scaled = "https://assets.science.nasa.gov/dynamicimage/assets/science/cds"
+        #expect(try decode(hdurl: "\(assets)/cds/a.png").thumbnailURL?.absoluteString == "\(scaled)/a.png?w=600&fit=clip")
+        #expect(try decode(hdurl: "\(assets)/cds/a.gif").thumbnailURL?.absoluteString == "\(assets)/cds/a.gif")
+        #expect(try decode(hdurl: "https://example.com/a.jpg").thumbnailURL?.absoluteString == "https://example.com/a.jpg")
+    }
+
     @Test func unlabelledCreditGetsLabel() throws {
         #expect(try decode(credit: "Jane Doe", hdurl: "").credit == "Credit: Jane Doe")
         #expect(try decode(credit: "", hdurl: "").credit == nil)
