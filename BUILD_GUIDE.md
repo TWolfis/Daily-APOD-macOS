@@ -67,7 +67,7 @@ xcodebuild -scheme "Daily APOD" -configuration Debug build && open "build/Debug/
 ## ⚙️ Build Requirements
 
 - **Xcode**: 15.0 or later
-- **macOS**: 13.0 (Ventura) or later for SwiftUI features
+- **macOS**: 26.5 or later
 - **Swift**: 5.9 or later
 - **Frameworks**: SwiftUI, SwiftData, AppKit
 

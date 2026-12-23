@@ -6,7 +6,7 @@ This guide will help you build the Daily APOD app and install it on your Mac jus
 
 ## Prerequisites
 
-✅ **macOS** 13.0 (Ventura) or later
+✅ **macOS** 26.5 or later
 ✅ **Xcode** 15.0 or later ([Download from Mac App Store](https://apps.apple.com/app/xcode/id497799835))
 ✅ **Apple ID** (free - for code signing)
 

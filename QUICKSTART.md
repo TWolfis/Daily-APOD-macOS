@@ -39,7 +39,7 @@ That's it! The script will:
 
 ## What You Need
 
-- ✅ macOS 13.0 or later
+- ✅ macOS 26.5 or later
 - ✅ Xcode 15.0 or later ([Download here](https://apps.apple.com/app/xcode/id497799835))
 - ✅ Apple ID (free - for code signing)
 
